@@ -1,0 +1,215 @@
+{
+  "drivers": [
+    {
+      "id": "driver-001",
+      "name": "Ayoub Mashate",
+      "email": "ayoub@trackgo.com",
+      "password": "password123",
+      "phone": "+33 6 12 34 56 78",
+      "vehicleId": "VH-2024-001",
+      "avatar": null
+    },
+    {
+      "id": "driver-002",
+      "name": "Salah Eddine",
+      "email": "salah@trackgo.com",
+      "password": "password123",
+      "phone": "+33 6 98 76 54 32",
+      "vehicleId": "VH-2024-002",
+      "avatar": null
+    }
+  ],
+  "routes": [
+    {
+      "id": "route-001",
+      "date": "2026-03-02",
+      "driverId": "driver-001",
+      "status": "in_progress",
+      "startLocation": {
+        "latitude": 33.5731,
+        "longitude": -7.5898
+      }
+    },
+    {
+      "id": "route-002",
+      "date": "2026-03-02",
+      "driverId": "driver-002",
+      "status": "not_started",
+      "startLocation": {
+        "latitude": 33.5890,
+        "longitude": -7.6100
+      }
+    }
+  ],
+  "packages": [
+    {
+      "id": "pkg-001",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00001",
+      "recipientName": "Mohammed Alami",
+      "recipientPhone": "+33 6 11 22 33 44",
+      "address": "12 Rue de la Paix, Maarif",
+      "city": "Casablanca",
+      "postalCode": "20100",
+      "coordinates": { "latitude": 33.5800, "longitude": -7.6200 },
+      "status": "pending",
+      "weight": 2.5,
+      "description": "Colis standard - Vêtements",
+      "deliveryWindow": "09:00 - 12:00",
+      "order": 1
+    },
+    {
+      "id": "pkg-002",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00002",
+      "recipientName": "Fatima Zahra Benali",
+      "recipientPhone": "+33 6 55 66 77 88",
+      "address": "45 Boulevard Zerktouni",
+      "city": "Casablanca",
+      "postalCode": "20250",
+      "coordinates": { "latitude": 33.5850, "longitude": -7.6150 },
+      "status": "pending",
+      "weight": 1.2,
+      "description": "Colis express - Documents",
+      "deliveryWindow": "09:00 - 12:00",
+      "order": 2
+    },
+    {
+      "id": "pkg-003",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00003",
+      "recipientName": "Youssef El Fassi",
+      "recipientPhone": "+33 6 33 44 55 66",
+      "address": "78 Avenue Hassan II",
+      "city": "Casablanca",
+      "postalCode": "20000",
+      "coordinates": { "latitude": 33.5900, "longitude": -7.6050 },
+      "status": "pending",
+      "weight": 5.0,
+      "description": "Colis volumineux - Électronique",
+      "deliveryWindow": "10:00 - 14:00",
+      "order": 3
+    },
+    {
+      "id": "pkg-004",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00004",
+      "recipientName": "Amina Cherkaoui",
+      "recipientPhone": "+33 6 77 88 99 00",
+      "address": "23 Rue Ibnou Sina, Gauthier",
+      "city": "Casablanca",
+      "postalCode": "20100",
+      "coordinates": { "latitude": 33.5750, "longitude": -7.6250 },
+      "status": "delivered",
+      "weight": 0.8,
+      "description": "Petit colis - Bijoux",
+      "deliveryWindow": "08:00 - 10:00",
+      "deliveredAt": "2026-03-02T09:15:00Z",
+      "deliveryLocation": { "latitude": 33.5751, "longitude": -7.6249 },
+      "order": 4
+    },
+    {
+      "id": "pkg-005",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00005",
+      "recipientName": "Omar Tazi",
+      "recipientPhone": "+33 6 12 43 56 78",
+      "address": "56 Rue Mohamed V",
+      "city": "Casablanca",
+      "postalCode": "20000",
+      "coordinates": { "latitude": 33.5950, "longitude": -7.5950 },
+      "status": "pending",
+      "weight": 3.2,
+      "description": "Colis fragile - Vaisselle",
+      "deliveryWindow": "11:00 - 15:00",
+      "order": 5
+    },
+    {
+      "id": "pkg-006",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00006",
+      "recipientName": "Khadija Moussaoui",
+      "recipientPhone": "+33 6 99 88 77 66",
+      "address": "89 Boulevard d'Anfa",
+      "city": "Casablanca",
+      "postalCode": "20050",
+      "coordinates": { "latitude": 33.5820, "longitude": -7.6320 },
+      "status": "incident",
+      "weight": 1.5,
+      "description": "Colis standard - Cosmétiques",
+      "deliveryWindow": "09:00 - 12:00",
+      "incidentReport": {
+        "type": "absent",
+        "comment": "Destinataire absent, sonnette ne fonctionne pas. Pas de gardien disponible.",
+        "createdAt": "2026-03-02T10:30:00Z"
+      },
+      "order": 6
+    },
+    {
+      "id": "pkg-007",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00007",
+      "recipientName": "Rachid Bouazza",
+      "recipientPhone": "+33 6 44 55 66 77",
+      "address": "15 Rue Allal Ben Abdallah",
+      "city": "Casablanca",
+      "postalCode": "20000",
+      "coordinates": { "latitude": 33.5880, "longitude": -7.5980 },
+      "status": "pending",
+      "weight": 4.1,
+      "description": "Colis lourd - Livres",
+      "deliveryWindow": "13:00 - 17:00",
+      "order": 7
+    },
+    {
+      "id": "pkg-008",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00008",
+      "recipientName": "Nadia Lahlou",
+      "recipientPhone": "+33 6 22 33 44 55",
+      "address": "34 Avenue des FAR",
+      "city": "Casablanca",
+      "postalCode": "20000",
+      "coordinates": { "latitude": 33.5920, "longitude": -7.6020 },
+      "status": "pending",
+      "weight": 2.0,
+      "description": "Colis standard - Alimentation",
+      "deliveryWindow": "14:00 - 18:00",
+      "order": 8
+    },
+    {
+      "id": "pkg-009",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00009",
+      "recipientName": "Hassan Idrissi",
+      "recipientPhone": "+33 6 66 77 88 99",
+      "address": "67 Rue de Fès",
+      "city": "Casablanca",
+      "postalCode": "20000",
+      "coordinates": { "latitude": 33.5780, "longitude": -7.5920 },
+      "status": "delivered",
+      "weight": 1.8,
+      "description": "Colis express - Médicaments",
+      "deliveryWindow": "08:00 - 10:00",
+      "deliveredAt": "2026-03-02T08:45:00Z",
+      "deliveryLocation": { "latitude": 33.5781, "longitude": -7.5919 },
+      "order": 9
+    },
+    {
+      "id": "pkg-010",
+      "routeId": "route-001",
+      "trackingNumber": "TG-2026-00010",
+      "recipientName": "Sara Bennani",
+      "recipientPhone": "+33 6 88 99 00 11",
+      "address": "90 Boulevard Moulay Youssef",
+      "city": "Casablanca",
+      "postalCode": "20000",
+      "coordinates": { "latitude": 33.5860, "longitude": -7.6080 },
+      "status": "pending",
+      "weight": 6.5,
+      "description": "Colis volumineux - Mobilier",
+      "deliveryWindow": "15:00 - 18:00",
+      "order": 10
+    }
+  ]
+}

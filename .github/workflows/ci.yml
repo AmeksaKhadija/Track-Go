@@ -1,0 +1,49 @@
+name: CI - Lint & Typecheck
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main]
+
+jobs:
+  lint-and-typecheck:
+    name: Lint & TypeScript Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript type-check
+        run: npm run typecheck
+
+  docker-api:
+    name: Build Mock API Docker
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t trackgo-api ./server
+
+      - name: Start and test API container
+        run: |
+          docker run -d -p 3001:3001 --name trackgo-api trackgo-api
+          sleep 3
+          curl -f http://localhost:3001/packages || exit 1
+          docker stop trackgo-api
