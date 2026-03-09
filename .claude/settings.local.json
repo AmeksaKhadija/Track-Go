@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(export PATH=\"/c/Users/salah/AppData/Roaming/nvm/v20.20.0:$PATH\")",
+      "Bash(npx expo install expo-local-authentication expo-secure-store expo-print expo-sharing @react-native-community/netinfo)",
+      "Bash(npm install)"
+    ]
+  }
+}

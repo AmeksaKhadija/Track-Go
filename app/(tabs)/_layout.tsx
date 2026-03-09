@@ -2,6 +2,7 @@ import React from "react";
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { Colors } from "../../src/constants/colors";
+import { SyncBadge } from "../../src/components/SyncBadge";
 
 export default function TabsLayout() {
   return (
@@ -37,6 +38,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="list" size={size} color={color} />
           ),
+          headerRight: () => <SyncBadge />,
         }}
       />
       <Tabs.Screen
@@ -46,6 +48,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="map" size={size} color={color} />
           ),
+          headerRight: () => <SyncBadge />,
         }}
       />
       <Tabs.Screen

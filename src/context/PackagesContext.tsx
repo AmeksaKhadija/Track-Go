@@ -8,6 +8,7 @@ import React, {
 import type { DashboardStats, IncidentReport, Package, Coordinates } from "../types";
 import { apiService } from "../services/api";
 import { storageService } from "../services/storage";
+import { syncQueueService } from "../services/syncQueue";
 import { useAuth } from "./AuthContext";
 
 type PackagesAction =
@@ -93,7 +94,7 @@ export function PackagesProvider({ children }: { children: React.ReactNode }) {
       dispatch({ type: "SET_PACKAGES", payload: packages });
       await storageService.savePackages(packages);
     } catch {
-      // Fallback to local storage
+      // Fallback to local storage (offline-first)
       const cached = await storageService.getPackages();
       if (cached) {
         dispatch({ type: "SET_PACKAGES", payload: cached });
@@ -114,33 +115,67 @@ export function PackagesProvider({ children }: { children: React.ReactNode }) {
     location: Coordinates,
     photo?: string
   ) {
-    const updated = await apiService.updatePackage(packageId, {
-      status: "delivered",
+    const deliveryData = {
+      status: "delivered" as const,
       deliveredAt: new Date().toISOString(),
       deliveryLocation: location,
       deliveryPhoto: photo,
-    });
-    dispatch({ type: "UPDATE_PACKAGE", payload: updated });
-    // Persist locally
-    const updatedPackages = state.packages.map((p) =>
-      p.id === updated.id ? updated : p
-    );
-    await storageService.savePackages(updatedPackages);
+    };
+
+    // Optimistic local update
+    const localPkg = state.packages.find((p) => p.id === packageId);
+    if (localPkg) {
+      const optimistic = { ...localPkg, ...deliveryData };
+      dispatch({ type: "UPDATE_PACKAGE", payload: optimistic });
+      const updatedPackages = state.packages.map((p) =>
+        p.id === packageId ? optimistic : p
+      );
+      await storageService.savePackages(updatedPackages);
+    }
+
+    // Try API, fallback to sync queue
+    try {
+      const updated = await apiService.updatePackage(packageId, deliveryData);
+      dispatch({ type: "UPDATE_PACKAGE", payload: updated });
+    } catch {
+      // Queue for later sync (offline-first)
+      await syncQueueService.enqueue("VALIDATE_DELIVERY", {
+        packageId,
+        ...deliveryData,
+      });
+    }
   }
 
   async function reportIncident(
     packageId: string,
     report: IncidentReport
   ) {
-    const updated = await apiService.updatePackage(packageId, {
-      status: "incident",
+    const incidentData = {
+      status: "incident" as const,
       incidentReport: report,
-    });
-    dispatch({ type: "UPDATE_PACKAGE", payload: updated });
-    const updatedPackages = state.packages.map((p) =>
-      p.id === updated.id ? updated : p
-    );
-    await storageService.savePackages(updatedPackages);
+    };
+
+    // Optimistic local update
+    const localPkg = state.packages.find((p) => p.id === packageId);
+    if (localPkg) {
+      const optimistic = { ...localPkg, ...incidentData };
+      dispatch({ type: "UPDATE_PACKAGE", payload: optimistic });
+      const updatedPackages = state.packages.map((p) =>
+        p.id === packageId ? optimistic : p
+      );
+      await storageService.savePackages(updatedPackages);
+    }
+
+    // Try API, fallback to sync queue
+    try {
+      const updated = await apiService.updatePackage(packageId, incidentData);
+      dispatch({ type: "UPDATE_PACKAGE", payload: updated });
+    } catch {
+      await syncQueueService.enqueue("REPORT_INCIDENT", {
+        packageId,
+        ...incidentData,
+      });
+    }
   }
 
   function getPackageById(id: string) {

@@ -207,6 +207,17 @@ export default function PackageDetailScreen() {
             <Text style={styles.incidentButtonText}>Signaler incident</Text>
           </TouchableOpacity>
         )}
+
+        {pkg.status === "delivered" && (
+          <TouchableOpacity
+            style={styles.pdfButton}
+            onPress={() => router.push(`/package/signature?id=${pkg.id}`)}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="document-text-outline" size={20} color={Colors.primary} />
+            <Text style={styles.pdfButtonText}>Générer bon de livraison (PDF)</Text>
+          </TouchableOpacity>
+        )}
       </View>
     </ScrollView>
   );
@@ -330,6 +341,22 @@ const styles = StyleSheet.create({
   },
   incidentButtonText: {
     color: Colors.danger,
+    fontSize: FontSize.lg,
+    fontWeight: "600",
+  },
+  pdfButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: Spacing.sm,
+    backgroundColor: Colors.surface,
+    borderRadius: BorderRadius.md,
+    paddingVertical: Spacing.md,
+    borderWidth: 1,
+    borderColor: Colors.primary,
+  },
+  pdfButtonText: {
+    color: Colors.primary,
     fontSize: FontSize.lg,
     fontWeight: "600",
   },

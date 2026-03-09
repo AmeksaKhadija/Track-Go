@@ -14,6 +14,12 @@ Application mobile React Native (Expo) destinée aux entreprises de transport ex
 - **Persistance locale** - Sauvegarde AsyncStorage pour fonctionnement hors-ligne
 - **Pull-to-refresh** - Rafraîchissement des données à la demande
 
+### Partie 2 - Fonctionnalités Avancées
+
+- **Synchronisation Offline-First (US6)** - File d'attente persistante d'actions avec UUID, retries automatiques au retour du réseau, feedback visuel (icône cloud)
+- **Verrouillage Biométrique (US7)** - FaceID/TouchID via expo-local-authentication, code PIN de secours chiffré (SecureStore), verrouillage automatique en arrière-plan (AppState)
+- **Génération de Bon de Livraison PDF (US8)** - Template HTML dynamique, conversion HTML->PDF (expo-print), signature digitale du client (react-native-signature-canvas), partage via expo-sharing
+
 ## Architecture du Projet
 
 ```
@@ -33,27 +39,37 @@ Track-Go/
 │       ├── _layout.tsx
 │       ├── [id].tsx              # Détail d'un colis
 │       ├── scan.tsx              # Scanner de codes-barres
-│       └── incident.tsx          # Formulaire d'incident
+│       ├── incident.tsx          # Formulaire d'incident
+│       └── signature.tsx         # Signature + Génération PDF
 ├── src/
 │   ├── components/               # Composants réutilisables
 │   │   ├── PackageCard.tsx       # Carte de colis (mémorisée)
 │   │   ├── StatsCard.tsx         # Carte statistique
 │   │   ├── ProgressBar.tsx       # Barre de progression
 │   │   ├── StatusFilter.tsx      # Filtres par statut
-│   │   └── EmptyState.tsx        # État vide
+│   │   ├── EmptyState.tsx        # État vide
+│   │   ├── SyncBadge.tsx         # Badge + barre de statut sync
+│   │   └── LockScreen.tsx        # Écran de verrouillage (PIN/Bio)
 │   ├── context/                  # State management (Context API)
 │   │   ├── AuthContext.tsx       # État d'authentification
-│   │   └── PackagesContext.tsx   # État des colis et tournée
+│   │   ├── PackagesContext.tsx   # État des colis (offline-first)
+│   │   ├── SyncContext.tsx       # Gestion de la synchronisation
+│   │   └── LockContext.tsx       # Verrouillage biométrique
 │   ├── hooks/                    # Hooks personnalisés
-│   │   └── useLocation.ts       # Hook de géolocalisation
+│   │   ├── useLocation.ts       # Hook de géolocalisation
+│   │   └── useOnlineStatus.ts   # Détection réseau (NetInfo)
 │   ├── services/                 # Couche de services
 │   │   ├── api.ts                # Client API REST
-│   │   └── storage.ts            # Persistance AsyncStorage
+│   │   ├── storage.ts            # Persistance AsyncStorage
+│   │   ├── syncQueue.ts          # File d'attente de sync offline
+│   │   ├── secureStorage.ts      # Stockage sécurisé (SecureStore)
+│   │   └── pdfGenerator.ts       # Moteur de rendu PDF
 │   ├── constants/                # Constantes
 │   │   ├── colors.ts             # Design System (couleurs, espacement)
 │   │   └── api.ts                # Configuration API
 │   └── types/                    # Types TypeScript
-│       └── index.ts              # Modèles de données
+│       ├── index.ts              # Modèles de données
+│       └── sync.ts               # Types de synchronisation
 ├── server/                       # Mock API
 │   ├── db.json                   # Base de données JSON-Server
 │   └── Dockerfile                # Image Docker pour l'API
@@ -62,7 +78,7 @@ Track-Go/
 │       └── ci.yml                # Pipeline CI/CD (Lint + Typecheck + Docker)
 ├── docker-compose.yml            # Orchestration Docker
 ├── tsconfig.json                 # Configuration TypeScript (strict)
-├── .eslintrc.json                # Configuration ESLint
+├── eslint.config.mjs             # Configuration ESLint (flat config)
 └── app.json                      # Configuration Expo
 ```
 
@@ -177,6 +193,12 @@ Scannez le QR code avec **Expo Go** (Android/iOS) pour tester sur un appareil ph
 | **Context API + useReducer**       | State management                           |
 | **JSON-Server** (Docker)           | Mock API REST                              |
 | **GitHub Actions**                 | CI/CD (Lint + Typecheck + Docker build)    |
+| **@react-native-community/netinfo** | Détection de connectivité réseau         |
+| **expo-local-authentication**      | Authentification biométrique (FaceID/Touch)|
+| **expo-secure-store**              | Stockage sécurisé chiffré des tokens       |
+| **expo-print**                     | Génération de fichiers PDF                 |
+| **expo-sharing**                   | Partage de fichiers                        |
+| **react-native-signature-canvas**  | Canvas de signature digitale               |
 
 ## CI/CD Pipeline
 
@@ -202,7 +224,8 @@ Tabs Flow (après authentification)
 Package Stack (imbriquée)
   ├── [id] - Détail du colis
   ├── scan - Scanner (modal)
-  └── incident - Rapport d'incident (modal)
+  ├── incident - Rapport d'incident (modal)
+  └── signature - Signature + PDF (modal)
 ```
 
 ## Gestion des Données
@@ -213,15 +236,74 @@ Package Stack (imbriquée)
 2. **État Global** (Context API + useReducer) → Synchronisation entre écrans
 3. **Persistance Locale** (AsyncStorage) → Sauvegarde hors-ligne
 
-### Flux de données
+### Flux de données (Offline-First)
 
 ```
-API (fetch) → Context (useReducer) → Écrans (useContext)
-                    ↕
-            AsyncStorage (cache)
+                    ┌─── Online ───► API REST (JSON-Server)
+                    │                      │
+Action utilisateur ─┤                      ▼
+                    │              Context (useReducer)
+                    │                      │
+                    └─── Offline ──► SyncQueue ──► AsyncStorage
+                                     (UUID)        (persistance)
+                                       │
+                              Retour réseau ──► Replay automatique
 ```
+
+## Architecture Offline-First (Partie 2)
+
+### Sync Queue
+
+Chaque action hors-ligne est stockée sous forme de :
+
+```typescript
+{
+  id: string;           // UUID unique
+  actionType: 'VALIDATE_DELIVERY' | 'REPORT_INCIDENT';
+  payload: object;
+  timestamp: number;
+  status: 'PENDING' | 'SYNCING' | 'FAILED';
+  retryCount: number;   // Max 5 tentatives
+}
+```
+
+Le `SyncContext` utilise **NetInfo** pour détecter le retour du réseau et rejouer automatiquement les actions en attente, dans l'ordre chronologique.
+
+### Sécurité Biométrique
+
+```
+App en arrière-plan (AppState) → Verrouillage automatique
+                                        │
+                                 ┌──────┴──────┐
+                                 │             │
+                            Biométrie      Code PIN
+                         (FaceID/Touch)    (fallback)
+                                 │             │
+                                 └──────┬──────┘
+                                        ▼
+                                   Déverrouillage
+```
+
+- Les tokens sont stockés via **SecureStore** (chiffrement natif)
+- Le code PIN est chiffré et ne transite jamais en clair
+- Le verrouillage est activé dès que l'app passe en arrière-plan
+
+### Génération PDF
+
+```
+Données JSON ──► Template HTML ──► expo-print (WebView) ──► Fichier PDF
+                      │
+               Signature Canvas ──► PNG ──► data:image/png;base64,...
+                                            (injecté dans le HTML)
+```
+
+Le bon de livraison inclut :
+- Informations du colis et du destinataire
+- Coordonnées GPS certifiées
+- Horodatage
+- Signature digitale du client
+- Tampon "Livré & Certifié"
 
 ## Licence
 
 Ce projet est développé dans un cadre pédagogique.
-# Track-Go

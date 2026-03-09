@@ -59,7 +59,9 @@
           "photosPermission": "Track&Go needs photo library access to attach incident photos.",
           "cameraPermission": "Track&Go needs camera to take incident photos."
         }
-      ]
+      ],
+      "expo-local-authentication",
+      "expo-secure-store"
     ]
   }
 }

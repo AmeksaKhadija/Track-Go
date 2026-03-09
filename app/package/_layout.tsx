@@ -20,6 +20,10 @@ export default function PackageLayout() {
         name="incident"
         options={{ title: "Signaler un incident", presentation: "modal" }}
       />
+      <Stack.Screen
+        name="signature"
+        options={{ title: "Bon de livraison", presentation: "modal" }}
+      />
     </Stack>
   );
 }
